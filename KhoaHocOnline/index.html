@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="EduCourse - ứng dụng web đơn trang giới thiệu khóa học trực tuyến, dữ liệu động từ API JSON.">
+  <title>EduCourse | Khóa học trực tuyến</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Bootstrap 5 -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- CSS riêng của EduCourse -->
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Bỏ qua đến nội dung</a>
+  <header class="header" id="top">
+    <div class="container nav">
+      <a class="logo" href="#home" aria-label="EduCourse - Trang chủ"><span>EC</span><strong>EduCourse</strong></a>
+      <button class="menu-btn" id="menuBtn" aria-label="Mở menu" aria-expanded="false">☰</button>
+      <nav id="navMenu" aria-label="Điều hướng chính">
+        <a class="active" href="#home">Trang chủ</a><a href="#courses">Khóa học</a><a href="#my-courses">Khóa học của tôi <span id="navRegisteredCount" class="nav-count">0</span></a><a href="#about">Giới thiệu</a><a href="#features">Tính năng</a><a href="#contact">Liên hệ</a>
+      </nav>
+      <a class="nav-cta" href="#courses">Khám phá ngay</a>
+    </div>
+    <div class="auth-nav">
+    <span id="currentUserLabel"></span>
+
+    <button id="profileBtn" type="button" hidden>
+    Thông tin cá nhân
+</button>
+
+    <button id="openAuthBtn" type="button">
+        Đăng nhập / Đăng ký
+    </button>
+<button id="teacherDashboardBtn" type="button" hidden>
+    Quản lý khóa học
+</button>
+    <button id="logoutBtn" type="button" hidden>
+        Đăng xuất
+    </button>
+</div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="home">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="pill">● Nền tảng học tập trực tuyến</div>
+          <h1>Kiến thức hôm nay.<br><span>Cơ hội ngày mai.</span></h1>
+          <p>Khám phá các khóa học thực tiễn về lập trình, thiết kế, marketing và kỹ năng. Dữ liệu được tải động từ JSON API, tìm kiếm và lọc ngay trên một trang.</p>
+          <div class="hero-actions"><a 
+            class="btn primary" 
+            href="#courses">Khám phá khóa học <b>→</b></a><a 
+            class="btn ghost" 
+            href="#about">Tìm hiểu dự án</a></div>
+          <div 
+          class="hero-proof"><div><b>4.9/5</b><span>Đánh giá trung bình</span></div><div><b>12+</b><span>Khóa học chọn lọc</span></div><div><b>24/7</b><span>Truy cập linh hoạt</span></div></div>
+        
+        </div>
+        <div class="hero-visual" aria-label="Minh họa nền tảng học tập">
+          <div class="dashboard-card">
+            <div class="dash-head"><span class="dash-logo">EC</span><div><b>Tiến độ học tập</b><small>Hôm nay</small></div><span class="dots">•••</span></div>
+            <div class="lesson-preview"><div class="play">▶</div><div><small>ĐANG HỌC</small><h3>Lập trình Web hiện đại</h3><p>HTML • CSS • JavaScript</p></div></div>
+            <div class="progress-label"><span>Tiến độ khóa học</span><b>72%</b></div><div class="progress"><span></span></div>
+            <div class="dash-stats"><span><b>32</b><small>Bài học</small></span><span><b>18h</b><small>Thời lượng</small></span><span><b>4.9 ★</b><small>Đánh giá</small></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats-strip" aria-label="Thống kê"><div class="container stats-grid"><div><b>8+</b><span>Khóa học</span></div><div><b>4</b><span>Lĩnh vực</span></div><div><b>2000+</b><span>Lượt học mô phỏng</span></div><div><b>100%</b><span>Responsive</span></div></div></section>
+
+    <section class="section courses-section" id="courses">
+      <div class="container">
+        <div class="section-heading center"><span class="eyebrow">DANH MỤC KHÓA HỌC</span><h2>Khám phá khóa học phù hợp</h2><p>Tìm kiếm theo tên, giảng viên hoặc lọc theo lĩnh vực. Danh sách được JavaScript tạo tự động từ dữ liệu JSON.</p></div>
+        <div class="filter-panel">
+          <label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="Tìm tên khóa học, giảng viên, lĩnh vực..." autocomplete="off"></label>
+          <select id="categoryFilter" aria-label="Lọc theo danh mục"><option value="all">Tất cả danh mục</option></select>
+          <select id="priceFilter" aria-label="Lọc theo giá">
+    <option value="">Tất cả giá</option>
+    <option value="free">Miễn phí</option>
+    <option value="under500">Dưới 500.000 đ</option>
+    <option value="500to700">500.000 – 700.000 đ</option>
+    <option value="over700">Trên 700.000 đ</option>
+</select>
+
+<select id="sortFilter" aria-label="Sắp xếp khóa học">
+    <option value="">Sắp xếp mặc định</option>
+    <option value="priceAsc">Giá: Thấp đến cao</option>
+    <option value="priceDesc">Giá: Cao đến thấp</option>
+    <option value="ratingDesc">Đánh giá: Cao đến thấp</option>
+    <option value="ratingAsc">Đánh giá: Thấp đến cao</option>
+</select>
+          <button id="clearFilter" class="clear-btn" type="button">Đặt lại</button>
+        </div>
+        <div class="result-line"><span id="resultCount"></span><span id="filterHint">Các khóa học mới nhất dành cho bạn</span></div>
+        <div class="favorite-toolbar">
+    <button type="button" id="favoritesToggle">
+        ❤️ Xem khóa học yêu thích
+    </button>
+</div>
+
+        <div id="status" class="status">Đang tải dữ liệu khóa học...</div>
+        <div id="courseList" class="course-grid"></div>
+        <!-- PHÂN TRANG KHÓA HỌC -->
+<div id="coursePagination" class="pagination"></div>
+      </div>
+    </section>
+
+    <section class="section my-courses-section" id="my-courses">
+      <div class="container">
+        <div class="section-heading center">
+          <span class="eyebrow">HỌC TẬP CỦA BẠN</span>
+          <h2>Khóa học của tôi</h2>
+          <p>Các khóa học bạn đã đăng ký được lưu ngay trên trình duyệt bằng LocalStorage và vẫn còn sau khi tải lại trang.</p>
+        </div>
+        <div class="my-course-summary">
+          <div><span class="summary-icon">✓</span><span><b id="registeredCount">0</b><small>Khóa học đã đăng ký</small></span></div>
+          <a class="btn ghost" href="#courses">+ Đăng ký thêm khóa học</a>
+        </div>
+        <div id="myCourseList" class="course-grid"></div>
+        <div id="emptyMyCourses" class="empty-my-courses">
+          <div class="empty-book">📚</div>
+          <h3>Bạn chưa đăng ký khóa học nào</h3>
+          <p>Chọn một khóa học phù hợp, xem chi tiết và nhấn <b>Đăng ký học</b>. Khóa học sẽ xuất hiện tại đây.</p>
+          <a href="#courses" class="btn primary">Khám phá khóa học →</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section about-section" id="about">
+      <div class="container about-grid">
+        <div class="about-visual"><div class="code-window"><div class="window-bar"><i></i><i></i><i></i><span>courses.json</span></div><pre><code>{
+  "name": "Lập trình Web",
+  "category": "Lập trình",
+  "rating": 4.9,
+  "level": "Cơ bản"
+}</code></pre></div><div class="api-chip">⚡ Fetch API <b>200 OK</b></div></div>
+        <div class="about-copy"><span class="eyebrow">VỀ ĐỒ ÁN</span><h2>Ứng dụng web đơn trang với dữ liệu động</h2><p>EduCourse là sản phẩm minh họa mô hình <b>Single Page Application (SPA)</b> ở mức Front-end. Nội dung khóa học không viết cứng từng thẻ trong HTML mà được đọc từ tệp JSON bằng Fetch API và hiển thị động bằng JavaScript.</p>
+          <div class="check-list"><div><i>✓</i><span><b>Không tải lại toàn bộ trang</b><small>Tìm kiếm, lọc và xem chi tiết diễn ra trực tiếp trên giao diện.</small></span></div><div><i>✓</i><span><b>Dữ liệu dễ cập nhật</b><small>Chỉ cần thay đổi JSON để bổ sung hoặc chỉnh sửa khóa học.</small></span></div><div><i>✓</i><span><b>Tương thích nhiều thiết bị</b><small>Bố cục responsive cho máy tính, tablet và điện thoại.</small></span></div></div>
+        </div>
+      </div>
+    </section>
+
+  <section class="section feature-section" id="features"> 
+    <div
+      class="section-heading center"><span 
+      class="eyebrow">TÍNH NĂNG NỔI BẬT</span><h2>Đầy đủ cho một đồ án Front-end</h2><p>Các chức năng tập trung vào trải nghiệm người dùng và cách xử lý dữ liệu phía trình duyệt.</p></div><div 
+      class="feature-grid"><article><i>⚡</i><h3>JSON API</h3><p>Fetch dữ liệu bất đồng bộ và xử lý trạng thái tải/lỗi.</p></article><article><i>⌕</i><h3>Tìm kiếm tức thì</h3><p>Lọc theo tên khóa học, giảng viên và lĩnh vực.</p></article><article><i>▦</i><h3>Chi tiết dạng Modal</h3><p>Xem thông tin khóa học mà không chuyển sang trang khác.</p></article><article><i>◫</i><h3>Responsive</h3><p>Giao diện tự thích ứng theo kích thước màn hình.</p></article></div>
+</section>
+
+    <section class="project-note"><div class="container project-note-inner"><div><span>ĐỒ ÁN HỌC PHẦN</span><h2>Thiết kế rõ ràng • Mã nguồn dễ trình bày • Chức năng dễ kiểm thử</h2><p>Sản phẩm phục vụ mục đích học tập, minh họa kiến thức HTML, CSS, JavaScript, SPA và dữ liệu JSON.</p></div><a class="btn light" href="#contact">Liên hệ / Góp ý →</a></div></section>
+
+    <section class="section" 
+    id="contact"><div class="container contact-grid"><div 
+      class="contact-info"><span 
+      class="eyebrow">LIÊN HỆ</span><h2>Gửi câu hỏi hoặc góp ý</h2><p>Biểu mẫu có kiểm tra dữ liệu bằng JavaScript. Đây là mô phỏng phía Front-end nên thông tin không được gửi lên máy chủ.</p><div 
+      class="contact-card"><span>✉</span><div><b>Email dự án</b><small>educourse.project@gmail.com</small></div></div><div class="contact-card"><span>⌂</span><div><b>Mục đích</b><small>Đồ án học tập – Trường Đại học Trà Vinh</small></div></div></div>
+      <form id="contactForm" 
+      class="contact-form" 
+      novalidate><div class="form-row"><label>Họ và tên <em>*</em><input 
+        id="name" 
+        placeholder="Nhập họ và tên" 
+        required></label><label>Số điện thoại <em>*</em><input 
+          id="phone" 
+          inputmode="numeric" 
+          placeholder="10 chữ số" 
+          maxlength="10" 
+          required></label></div><label>Email <em>*</em><input 
+            id="email" 
+            type="email" 
+            placeholder=".......@gmail.com" 
+            required></label><label>Nội dung <em>*</em><textarea 
+              id="message" 
+              rows="5" 
+              placeholder="Nhập nội dung cần trao đổi..." 
+              required></textarea></label><button 
+              class="btn primary full" 
+              type="submit">Gửi thông tin <b>→</b></button><p  
+              id="formMessage" 
+              class="form-message" 
+              aria-live="polite"></p></form></div></section>
+  
+
+<!-- =====================================
+     TRANG QUAN LY KHOA HOC GIAO VIEN
+===================================== -->
+
+<section id="teacherDashboard" class="teacher-dashboard" hidden>
+
+    <div class="container">
+
+        <div class="teacher-heading">
+
+            <span class="eyebrow">KHU VỰC GIÁO VIÊN</span>
+
+            <h2>Quản lý khóa học</h2>
+
+            <p>
+                Quản lý thông tin khóa học và nội dung đào tạo
+                trên hệ thống EduCourse.
+            </p>
+<button type="button" id="backToHomeBtn" class="teacher-back-btn">
+    <span class="back-icon">←</span>
+    <span>Trang chủ</span>
+</button>
+        </div>
+
+
+        <div class="teacher-form-card">
+
+            <h3 id="courseFormTitle">Thêm khóa học mới</h3>
+
+            <form id="teacherCourseForm">
+
+                <input type="hidden" id="editCourseId">
+
+                <div class="teacher-form-grid">
+
+                    <label>
+                        Tên khóa học
+                        <input
+                            type="text"
+                            id="teacherCourseName"
+                            placeholder="Nhập tên khóa học"
+                            required>
+                    </label>
+
+                    <label>
+                        Giảng viên
+                        <input
+                            type="text"
+                            id="teacherInstructor"
+                            placeholder="Nhập tên giảng viên"
+                            required>
+                    </label>
+
+                    <label>
+                        Danh mục
+                        <input
+                            type="text"
+                            id="teacherCategory"
+                            placeholder="Ví dụ: Lập trình"
+                            required>
+                    </label>
+
+                    <label>
+                        Trình độ
+                        <select id="teacherLevel" required>
+                            <option value="Cơ bản">Cơ bản</option>
+                            <option value="Trung cấp">Trung cấp</option>
+                            <option value="Nâng cao">Nâng cao</option>
+                        </select>
+                    </label>
+
+                    <label>
+                        Học phí (VNĐ)
+                        <input
+                            type="number"
+                            id="teacherPrice"
+                            min="0"
+                            placeholder="Nhập học phí"
+                            required>
+                    </label>
+
+                    <label>
+                        Số bài học
+                        <input
+                            type="number"
+                            id="teacherLessons"
+                            min="1"
+                            placeholder="Nhập số bài học"
+                            required>
+                    </label>
+
+                    <label>
+                        Đường dẫn hình ảnh
+                        <input
+                            type="text"
+                            id="teacherImage"
+                            placeholder="course-images/ten-anh.jpg"
+                            required>
+                    </label>
+
+                    <label>
+                        Đánh giá
+                        <input
+                            type="number"
+                            id="teacherRating"
+                            min="0"
+                            max="5"
+                            step="0.1"
+                            value="5">
+                    </label>
+
+                </div>
+ <label class="teacher-description">
+                    Mô tả khóa học
+
+                    <textarea
+                        id="teacherDescription"
+                        rows="5"
+                        placeholder="Nhập nội dung giới thiệu khóa học..."
+                        required></textarea>
+
+                </label>
+
+                <div class="teacher-form-actions">
+
+                    <button type="submit" class="teacher-save-btn">
+                        Lưu khóa học
+                    </button>
+
+                    <button
+                        type="button"
+                        id="cancelEditCourse"
+                        class="teacher-reset-btn">
+                        Làm mới
+                    </button>
+
+                </div>
+
+                <p id="teacherFormMessage"></p>
+
+<!-- NOI DUNG BAI HOC -->
+<div class="teacher-lesson-content">
+
+    <h3>Nội dung bài học và tài liệu</h3>
+
+    <label>
+        Tiêu đề các bài học
+        <textarea
+            id="teacherLessonTitles"
+            rows="5"
+            placeholder="Bài 1: Giới thiệu&#10;Bài 2: Kiến thức cơ bản&#10;Bài 3: Thực hành">
+        </textarea>
+    </label>
+
+    <label>
+        Nội dung bài học
+        <textarea
+            id="teacherLessonContents"
+            rows="10"
+            placeholder="Nhập nội dung bài học thứ nhất...&#10;---&#10;Nhập nội dung bài học thứ hai...&#10;---&#10;Nhập nội dung bài học thứ ba...">
+        </textarea>
+        <small>
+            Mỗi bài học cách nhau bằng một dòng chứa ba dấu gạch ngang: ---
+        </small>
+    </label>
+
+    <label>
+        Đường dẫn tài liệu
+        <textarea
+            id="teacherLessonMaterials"
+            rows="5"
+            placeholder="https://example.com/tai-lieu-bai-1.pdf&#10;https://example.com/tai-lieu-bai-2.pdf">
+        </textarea>
+        <small>
+            Mỗi dòng tương ứng với một bài học. Có thể để trống nếu chưa có tài liệu.
+        </small>
+    </label>
+
+</div>
+
+<!-- BÀI TẬP TRẮC NGHIỆM -->
+<div class="teacher-quiz-content">
+
+    <h3>Bài tập trắc nghiệm</h3>
+
+    <label>
+        Nội dung câu hỏi và đáp án
+
+        <textarea
+            id="teacherQuizQuestions"
+            rows="12"
+            placeholder="Câu 1: HTML là gì?
+A. Ngôn ngữ đánh dấu
+B. Ngôn ngữ lập trình
+C. Hệ điều hành
+D. Cơ sở dữ liệu
+Đáp án: A
+
+---
+
+Câu 2: CSS dùng để làm gì?
+A. Lưu dữ liệu
+B. Thiết kế giao diện
+C. Quản lý máy chủ
+D. Tạo cơ sở dữ liệu
+Đáp án: B">
+        </textarea>
+    </label>
+
+    <small>
+        Mỗi câu hỏi cách nhau bằng một dòng chứa ba dấu gạch ngang (---).
+    </small>
+
+</div>
+
+            </form>
+
+        </div>
+ <!-- DANH SACH KHOA HOC -->
+  <div class="teacher-list-card">
+
+            <h3>Danh sách khóa học</h3>
+
+            <div id="teacherCourseList"></div>
+
+    </div>
+
+       
+
+<!-- THONG KE HOC SINH THEO KHOA HOC -->
+ <!-- THONG KE -->
+
+        
+<div class="teacher-enrollment-section">
+
+    <h2>Thống kê học viên theo khóa học</h2>
+
+    <p>
+        Theo dõi số lượng học viên đăng ký từng khóa học.
+    </p>
+
+        <div class="teacher-stats">
+
+            <div class="teacher-stat-card">
+                <h3 id="teacherCourseCount">0</h3>
+                <p>Tổng khóa học</p>
+            </div>
+
+            <div class="teacher-stat-card">
+                <h3 id="teacherStudentCount">0</h3>
+                <p>Tổng học viên</p>
+            </div>
+
+            <div class="teacher-stat-card">
+                <h3 id="teacherLessonCount">0</h3>
+                <p>Tổng bài học</p>
+            </div>
+
+        </div>
+    <div class="table-responsive">
+
+        <table class="teacher-enrollment-table">
+
+            <thead>
+                <tr>
+                    <th>STT</th>
+                    <th>Tên khóa học</th>
+                    <th>Giảng viên</th>
+                    <th>Số học viên</th>
+                </tr>
+            </thead>
+
+            <tbody id="teacherEnrollmentTableBody">
+
+                <tr>
+                    <td colspan="4">
+                        Chưa có dữ liệu thống kê.
+                    </td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+        <!-- FORM THEM KHOA HOC -->
+
+<!-- KET QUA BAI TAP HOC SINH -->
+<div class="teacher-enrollment-section">
+
+    <h2>📊 Kết quả bài tập của học viên</h2>
+
+    <p>Theo dõi điểm số của học viên trong từng khóa học.</p>
+
+    <div class="table-responsive">
+        <table class="teacher-enrollment-table">
+
+            <thead>
+                <tr>
+                    <th>STT</th>
+                    <th>Học sinh</th>
+                    <th>Email</th>
+                    <th>Khóa học</th>
+                    <th>Số câu đúng</th>
+                    <th>Tổng câu</th>
+                    <th>Điểm</th>
+                </tr>
+            </thead>
+
+            <tbody id="teacherQuizResultsBody">
+                <tr>
+                    <td colspan="7">Chưa có kết quả bài tập.</td>
+                </tr>
+            </tbody>
+
+        </table>
+    </div>
+
+</div>
+</div>
+      
+</section>
+            </main>
+
+  <footer><div class="container footer"><div class="footer-brand"><a class="logo footer-logo" href="#home"><span>EC</span><strong>EduCourse</strong></a><p>Ứng dụng web đơn trang giới thiệu khóa học trực tuyến với dữ liệu động từ API JSON.</p></div><div><b>Điều hướng</b><a href="#home">Trang chủ</a><a href="#courses">Khóa học</a><a href="#my-courses">Khóa học của tôi</a><a href="#about">Giới thiệu</a></div><div><b>Công nghệ</b><span>HTML5 & CSS3</span><span>JavaScript ES6+</span><span>Fetch API & JSON</span></div><div><b>Đồ án</b><span>Front-end SPA</span><span>Responsive Web</span><span>2026</span></div></div><div class="container copyright"><span>Tên đề tài:Xây dựng web đơn trag giới thiệu khóa học trực tuyến với dữ liệu động từ API/ JASON---Họ Tên:Ưng Minh Triều---MSSV:110124201 </span></div></footer>
+
+  <div class="modal" id="courseModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-box"><button class="close" id="closeModal" aria-label="Đóng">×</button><div id="modalContent"></div></div></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <!-- Popup xác nhận hủy đăng ký -->
+  <div class="confirm-modal" id="cancelConfirmModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="cancelConfirmTitle">
+    <div class="confirm-box">
+      <div class="confirm-logo"><span>EC</span><strong>EduCourse</strong></div>
+      <div class="confirm-icon">!</div>
+      <h2 id="cancelConfirmTitle">Xác nhận hủy đăng ký</h2>
+      <p>Bạn có chắc muốn hủy đăng ký khóa học <strong id="cancelCourseName"></strong>?</p>
+      <div class="confirm-actions">
+        <button type="button" id="keepCourseBtn" class="keep-course-btn">Không, giữ lại</button>
+        <button type="button" id="confirmCancelBtn" class="confirm-cancel-btn">Hủy đăng ký</button>
+      </div>
+    </div>
+  </div>
+  <!-- GIAO DIEN DANG NHAP - DANG KY -->
+<div class="auth-overlay" id="authOverlay">
+
+    <div class="auth-box">
+
+       <button type="button" id="closeAuthBtn" class="auth-close">
+    ×
+</button>
+
+        <h2 id="authTitle">Chào mừng bạn!</h2>
+
+        <div class="auth-tabs">
+            <button type="button" data-auth-tab="login">
+                Đăng nhập
+            </button>
+
+            <button type="button" data-auth-tab="register">
+                Đăng ký
+            </button>
+        </div>
+
+        <!-- FORM DANG NHAP -->
+        <form id="loginForm">
+
+            <label>Tên Đăng Nhập</label>
+            <input
+                type="email"
+                id="loginEmail"
+                placeholder="Nhập email"
+                required oninvalid="this.setCustomValidity('Vui lòng nhập email!')" oninput="this.setCustomValidity('')">
+            
+
+            <label>Mật khẩu</label>
+            <input
+                type="password"
+                id="loginPassword"
+                placeholder="Nhập mật khẩu"
+                required oninvalid="this.setCustomValidity('Vui lòng nhập mật khẩu!')" oninput="this.setCustomValidity('')">
+    
+
+            <button type="submit">
+                Đăng nhập
+            </button>
+
+            <p id="loginMessage"></p>
+        </form>
+
+        <!-- FORM DANG KY -->
+        <form id="registerForm" hidden>
+
+            <label>Họ và tên</label>
+            <input
+                type="text"
+                id="registerName"
+                placeholder="Nhập họ tên"
+                required oninvalid="this.setCustomValidity('Vui lòng nhập họ và tên!')" oninput="this.setCustomValidity('')">
+            
+
+            <label>Tên Đăng Nhập</label>
+            <input
+                type="email"
+                id="registerEmail"
+                placeholder="Nhập email"
+                required oninvalid="this.setCustomValidity('Vui lòng nhập email!')" oninput="this.setCustomValidity('')">
+            
+
+            <label>Mật khẩu</label>
+            <input
+                type="password"
+                id="registerPassword"
+                placeholder="Ít nhất 6 ký tự"
+                required oninvalid="this.setCustomValidity('Vui lòng nhập Mật Khẩu!')" oninput="this.setCustomValidity('')">
+              
+            <label>Nhập lại mật khẩu</label>
+            <input
+                type="password"
+                id="registerConfirm"
+                placeholder="Nhập lại mật khẩu"
+                required oninvalid="this.setCustomValidity('Vui lòng nhập lại mật khẩu!')" oninput="this.setCustomValidity('')">
+            
+
+            <button type="submit">
+                Tạo tài khoản
+            </button>
+
+            <p id="registerMessage"></p>
+        </form>
+
+    </div>
+</div>
+
+<!-- CUA SO THONG TIN CA NHAN -->
+<div class="profile-overlay" id="profileOverlay">
+
+    <div class="profile-box">
+
+        <button type="button" id="closeProfileBtn"
+            class="profile-close">×</button>
+
+        <h2>Thông tin cá nhân</h2>
+<form id="profileForm">
+
+    <label>Họ và tên</label>
+    <input type="text" id="profileName"
+        required minlength="2" readonly>
+
+    <label>Email tài khoản</label>
+    <input type="email" id="profileEmail" readonly>
+
+    <label>Số điện thoại</label>
+    <input type="tel" id="profilePhone"
+        placeholder="Nhập số điện thoại" readonly>
+
+    <p id="profileMessage"></p>
+
+    <div class="profile-actions">
+        <button type="button" id="editProfileBtn">
+            Chỉnh sửa
+        </button>
+
+        <button type="submit" id="saveProfileBtn" hidden>
+            Lưu thông tin
+        </button>
+    </div>
+
+</form>
+<script src="script.js"></script>
+</body>
+</html>
+
